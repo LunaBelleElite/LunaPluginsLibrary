@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <RootNamespace>LunaPluginsLibrary</RootNamespace>
+    <!-- Not a plugin: no manifest and no release zip. -->
+    <Use_DalamudPackager>false</Use_DalamudPackager>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <!-- The smallest global-using set any plugin has, so code that compiles here
+       compiles in all of them. -->
+  <ItemGroup>
+    <Using Include="System" />
+    <Using Include="System.Collections.Generic" />
+    <Using Include="System.Linq" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LunaPluginsLibrary.Core\LunaPluginsLibrary.Core.csproj" />
+  </ItemGroup>
+</Project>
