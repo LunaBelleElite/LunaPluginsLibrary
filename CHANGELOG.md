@@ -1,5 +1,9 @@
 # Changelog
 
+## ver-0.3.1.0 - 2026-12-15
+
+- New: a plugin can set its own tooltip for the Reset button beside a colour (`PluginLook.ResetSlotTip`).
+
 ## ver-0.3.0.0 - 2026-12-14
 
 - New: a colour-vision choice (red-green or blue-yellow) that swaps in gain, loss and warning colours that are easier to tell apart. Every plugin shares it, and colours you set yourself are left alone.
