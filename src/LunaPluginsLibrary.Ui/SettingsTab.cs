@@ -3,5 +3,7 @@ namespace LunaPluginsLibrary.Ui;
 
 /// <summary>One tab a plugin adds to the settings window, beside Appearance.</summary>
 /// <param name="Title">The tab's title: not blank, not repeated and not the Appearance tab's.</param>
-/// <param name="Draw">Draws the tab's contents. It must leave ImGui's pushes and pops balanced, also when it throws.</param>
-public sealed record SettingsTab(string Title, Action Draw);
+/// <param name="Draw">Draws the tab's contents. It must leave ImGui's pushes and pops balanced, also when it throws.
+/// It is drawn inside a region that scrolls, under a tab bar that stays in place.</param>
+/// <param name="Tooltip">The text shown while the pointer is over the tab; null or blank for none.</param>
+public sealed record SettingsTab(string Title, Action Draw, string? Tooltip = null);

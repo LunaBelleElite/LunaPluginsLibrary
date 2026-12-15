@@ -3,6 +3,6 @@
     <LangVersion>latest</LangVersion>
     <!-- Single source of truth for the library version. Must equal the top
          CHANGELOG.md header, without -dev. -->
-    <Version>0.2.0.1</Version>
+    <Version>0.3.0.0</Version>
   </PropertyGroup>
 </Project>

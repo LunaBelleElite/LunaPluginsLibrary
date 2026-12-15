@@ -38,6 +38,9 @@ public sealed class PluginLook
     /// <summary>The plugin's tabs, drawn before Appearance.</summary>
     public IReadOnlyList<SettingsTab> ExtraTabs { get; init; } = Array.Empty<SettingsTab>();
 
+    /// <summary>The plugin's own tooltip for the Appearance tab; null gives the usual one, blank none.</summary>
+    public string? AppearanceTabTip { get; init; }
+
     /// <summary>The plugin's own tooltip for a slot; null, or a null result, gives the usual one.</summary>
     public Func<ThemeSlot, string?>? SlotTip { get; init; }
 
@@ -49,4 +52,13 @@ public sealed class PluginLook
 
     /// <summary>The colour of error text; null gives the theme's loss colour.</summary>
     public Func<ThemeSettings, uint>? ErrorColour { get; init; }
+
+    /// <summary>What the library's own log lines start with, such as "[LGT]", so they can be told apart from other
+    /// plugins'; empty for nothing.</summary>
+    public string LogPrefix { get; init; } = string.Empty;
+
+    // Braces are doubled because the result is used as a log message template.
+    internal string LogLine(string template) => LogPrefix.Length == 0
+        ? template
+        : LogPrefix.Replace("{", "{{").Replace("}", "}}") + " " + template;
 }

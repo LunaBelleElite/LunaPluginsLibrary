@@ -45,9 +45,10 @@ public sealed class AppearancePanel
         this.look = look;
         this.log = log;
         library = new ThemeLibrary(look.ThemesFolder, LogLibraryFailure);
+        ColourVisionSetting.Use(look.ThemesFolder, LogLibraryFailure);
     }
 
-    /// <summary>Draws the preset picker, preview, colour editors, reset, copy, paste and My themes.</summary>
+    /// <summary>Draws the preset picker, colour-vision picker, preview, colour editors, reset, copy, paste and My themes.</summary>
     public void Draw()
     {
         var theme = look.GetTheme();
@@ -60,6 +61,7 @@ public sealed class AppearancePanel
         var colours = ThemeResolver.Resolve(theme, look.Profile);
 
         DrawPreset(theme);
+        DrawColourVision(theme);
         DrawPreview(colours);
         DrawColours(theme, colours);
         DrawNote();
@@ -83,7 +85,7 @@ public sealed class AppearancePanel
     {
         look.Save();
         var theme = look.GetTheme();
-        log.Information("Theme changed: preset {Preset}, {Count} custom colours", theme.PresetId, theme.Overrides.Count);
+        log.Information(look.LogLine("Theme changed: preset {Preset}, {Count} custom colours"), theme.PresetId, theme.Overrides.Count);
     }
 
     private void DrawPreset(ThemeSettings theme)
@@ -107,6 +109,43 @@ public sealed class AppearancePanel
         }
 
         Tip.Last(AppearanceText.PresetTip);
+    }
+
+    // One choice for every plugin, kept in the themes folder, so it is not part of the theme.
+    private void DrawColourVision(ThemeSettings theme)
+    {
+        // With no themes folder the choice cannot be kept.
+        if (string.IsNullOrWhiteSpace(look.ThemesFolder))
+        {
+            return;
+        }
+
+        // In the order of the ColourVision values.
+        string[] names =
+        [
+            AppearanceText.ColourVisionStandard, AppearanceText.ColourVisionRedGreen, AppearanceText.ColourVisionBlueYellow,
+        ];
+        var index = (int)ColourVisionSetting.Current;
+        ImGui.SetNextItemWidth(200 * ImGuiHelpers.GlobalScale);
+        if (ImGui.Combo(AppearanceText.ColourVisionLabel + "##lplAppearanceColourVision", ref index, names, names.Length))
+        {
+            ColourVisionSetting.Set((ColourVision)index);
+        }
+
+        Tip.Last(AppearanceText.ColourVisionTip);
+
+        if (ColourVisionSetting.Current != ColourVision.Standard && ColourVisionSetting.HasOwnSignalColour(theme, look.Profile))
+        {
+            ImGui.PushTextWrapPos(0f);
+            try
+            {
+                ImGui.TextDisabled(AppearanceText.ColourVisionOwnColours);
+            }
+            finally
+            {
+                ImGui.PopTextWrapPos();
+            }
+        }
     }
 
     private void DrawPreview(ThemeColours colours)
@@ -134,7 +173,8 @@ public sealed class AppearancePanel
                 var tip = look.SlotTip?.Invoke(slot) ?? AppearanceText.SlotTip(slot);
                 var colour = ToVector(colours[slot]);
                 if (ImGui.ColorEdit4("##lplAppearanceColour" + slot, ref colour,
-                        ImGuiColorEditFlags.NoAlpha | ImGuiColorEditFlags.Uint8 | ImGuiColorEditFlags.NoInputs))
+                        ImGuiColorEditFlags.NoAlpha | ImGuiColorEditFlags.Uint8 | ImGuiColorEditFlags.NoInputs
+                        | ImGuiColorEditFlags.NoTooltip))
                 {
                     Apply(ThemeResolver.SetOverride(theme, slot, ToPacked(colour)));
                 }
@@ -337,11 +377,11 @@ public sealed class AppearancePanel
         if (saved)
         {
             themeChosen = name;
-            log.Information("Theme saved to the themes folder");
+            log.Information(look.LogLine("Theme saved to the themes folder"));
         }
         else
         {
-            log.Warning("Saving a theme to the themes folder failed");
+            log.Warning(look.LogLine("Saving a theme to the themes folder failed"));
         }
 
         // Read again now: the picker is drawn later in this frame and must find the saved name, or it picks another.
@@ -360,14 +400,14 @@ public sealed class AppearancePanel
         if (library.TryLoad(name, out var loaded))
         {
             themeNote = ThemeLibraryText.Loaded;
-            log.Information("Theme loaded from the themes folder");
+            log.Information(look.LogLine("Theme loaded from the themes folder"));
             // Applied and saved to the settings the same way a pasted theme is.
             Apply(loaded);
         }
         else
         {
             themeNote = ThemeLibraryText.LoadFailed;
-            log.Warning("Loading a theme from the themes folder failed: the file is missing, unreadable or not a theme");
+            log.Warning(look.LogLine("Loading a theme from the themes folder failed: the file is missing, unreadable or not a theme"));
         }
     }
 
@@ -376,12 +416,12 @@ public sealed class AppearancePanel
         if (library.Delete(name))
         {
             themeNote = ThemeLibraryText.Deleted;
-            log.Information("Theme deleted from the themes folder");
+            log.Information(look.LogLine("Theme deleted from the themes folder"));
         }
         else
         {
             themeNote = ThemeLibraryText.DeleteFailed;
-            log.Warning("Deleting a theme from the themes folder failed");
+            log.Warning(look.LogLine("Deleting a theme from the themes folder failed"));
         }
 
         themeNamesAt = long.MinValue;
@@ -401,7 +441,7 @@ public sealed class AppearancePanel
         }
         catch (Exception ex)
         {
-            log.Warning("Could not open the themes folder ({Kind})", ex.GetType().Name);
+            log.Warning(look.LogLine("Could not open the themes folder ({Kind})"), ex.GetType().Name);
             return false;
         }
     }
@@ -420,7 +460,7 @@ public sealed class AppearancePanel
             nextListLogAt = now + ListLogEveryMs;
         }
 
-        log.Warning("Themes: the {Operation} step failed ({Kind})", operation, ex.GetType().Name);
+        log.Warning(look.LogLine("Themes: the {Operation} step failed ({Kind})"), operation, ex.GetType().Name);
     }
 
     // The plugin keeps its theme object (which may be of its own derived type); only the contents change.

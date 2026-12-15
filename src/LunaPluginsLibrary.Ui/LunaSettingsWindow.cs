@@ -72,10 +72,22 @@ public sealed class LunaSettingsWindow : Window, IDisposable
         }
     }
 
-    /// <summary>Pops the style pushed in <see cref="PreDraw"/>.</summary>
-    public override void PostDraw() => PopStyle();
+    /// <summary>Pops the style pushed in <see cref="PreDraw"/> and saves a finished edit, also while the window is
+    /// collapsed. Never throws; a failure is logged once.</summary>
+    public override void PostDraw()
+    {
+        PopStyle();
+        try
+        {
+            Appearance.SaveWhenSettled();
+        }
+        catch (Exception ex)
+        {
+            LogOnce(ref saveFailureLogged, "save", ex);
+        }
+    }
 
-    /// <summary>Draws the tabs in the body style and saves a finished edit. Never throws; a failure is logged once.</summary>
+    /// <summary>Draws the tabs in the body style. Never throws; a failure is logged once.</summary>
     public override void Draw()
     {
         IDisposable? body = null;
@@ -90,32 +102,15 @@ public sealed class LunaSettingsWindow : Window, IDisposable
 
         try
         {
-            DrawContents();
-        }
-        finally
-        {
-            Pop(body, "body style pop");
-        }
-    }
-
-    private void DrawContents()
-    {
-        try
-        {
             DrawTabs();
         }
         catch (Exception ex)
         {
             LogOnce(ref drawFailureLogged, "draw", ex);
         }
-
-        try
+        finally
         {
-            Appearance.SaveWhenSettled();
-        }
-        catch (Exception ex)
-        {
-            LogOnce(ref saveFailureLogged, "save", ex);
+            Pop(body, "body style pop");
         }
     }
 
@@ -128,7 +123,7 @@ public sealed class LunaSettingsWindow : Window, IDisposable
     private static string TitleOf(PluginLook look)
     {
         ArgumentNullException.ThrowIfNull(look);
-        return look.PluginName + ": settings###" + look.WindowId;
+        return look.PluginName + ": Settings###" + look.WindowId;
     }
 
     private void DrawTabs()
@@ -142,10 +137,11 @@ public sealed class LunaSettingsWindow : Window, IDisposable
         {
             for (var i = 0; i < look.ExtraTabs.Count; i++)
             {
-                DrawTab(look.ExtraTabs[i].Title, "###lplTab" + i, look.ExtraTabs[i].Draw);
+                var tab = look.ExtraTabs[i];
+                DrawTab(tab.Title, "###lplTab" + i, tab.Tooltip, tab.Draw);
             }
 
-            DrawTab(AppearanceText.TabTitle, "###lplTabAppearance", Appearance.Draw);
+            DrawTab(AppearanceText.TabTitle, "###lplTabAppearance", look.AppearanceTabTip ?? AppearanceText.TabTip, Appearance.Draw);
         }
         finally
         {
@@ -154,28 +150,47 @@ public sealed class LunaSettingsWindow : Window, IDisposable
     }
 
     // A failure is caught inside the tab, so that the tabs after a broken one can still be picked.
-    private void DrawTab(string title, string id, Action draw)
+    private void DrawTab(string title, string id, string? tooltip, Action draw)
     {
-        if (!ImGui.BeginTabItem(title + id))
+        var open = ImGui.BeginTabItem(title + id);
+        // The tab is still the last item here, picked or not.
+        Tip.Last(tooltip);
+        if (!open)
         {
             return;
         }
 
         try
         {
-            draw();
+            DrawScrolling(draw);
         }
         catch (Exception ex)
         {
             if (failedTabs.Add(title))
             {
                 var method = MethodOf(ex);
-                log.Error("Settings window tab {Tab} failed in {Method} ({Kind})", title, method, ex.GetType().Name);
+                log.Error(look.LogLine("Settings window tab {Tab} failed in {Method} ({Kind})"), title, method, ex.GetType().Name);
             }
         }
         finally
         {
             ImGui.EndTabItem();
+        }
+    }
+
+    // The contents scroll in a region of their own, so the tab bar stays in place. With no background, border or padding it
+    // looks the same as before. EndChild is needed whatever BeginChild returns; each tab keeps its own scroll position,
+    // because the picked tab's id is part of the region's id.
+    private static void DrawScrolling(Action draw)
+    {
+        ImGui.BeginChild("##lplTabBody", Vector2.Zero, false, ImGuiWindowFlags.NoBackground);
+        try
+        {
+            draw();
+        }
+        finally
+        {
+            ImGui.EndChild();
         }
     }
 
@@ -223,6 +238,6 @@ public sealed class LunaSettingsWindow : Window, IDisposable
 
         logged = true;
         var method = MethodOf(ex);
-        log.Error("Settings window {Step} failed in {Method} ({Kind})", step, method, ex.GetType().Name);
+        log.Error(look.LogLine("Settings window {Step} failed in {Method} ({Kind})"), step, method, ex.GetType().Name);
     }
 }

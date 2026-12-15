@@ -283,7 +283,7 @@ public sealed class ThemeLibrary
 
     // Written beside the file first and then moved onto it, so a failed write leaves no half theme. The temporary name
     // is new each time: every plugin writes into the same folder.
-    private static void WriteWhole(string target, bool replace, Action<string> write)
+    internal static void WriteWhole(string target, bool replace, Action<string> write)
     {
         var partial = target + "." + Guid.NewGuid().ToString("N") + ".part";
         try

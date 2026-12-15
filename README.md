@@ -13,13 +13,14 @@ The Luna Dalamud plugins. It's also yours to read, or to use under the licence i
 - You copy the `.cs` files into your plugin, and you make changes here rather than in that copy. A `library-manifest.txt` records the version and a hash of each file, and `SharedCopyCheck` tells you if the copy has been edited.
 - You tell it which colour slots you use. Only those show up.
 - You keep your own drawing code. You give the library a function that pushes your style.
+- The colour-vision choice only changes colours you take from `ThemeResolver.Resolve`. A gain or loss colour written into your own drawing code stays as it is.
 - Saved themes live in one `LunaThemes` folder beside the plugins' config folders, so deleting a theme deletes it for every plugin that shares it.
 - It's AGPL-3.0, so your plugin has to meet those terms too. See [LICENSE](LICENSE).
 
 ## What's in it
 
-- `src/LunaPluginsLibrary.Core`: 18 colour slots, six presets, saved themes and copy-and-paste text. No Dalamud.
-- `src/LunaPluginsLibrary.Ui`: a settings window with your tabs plus Appearance, wrapped tooltips and a title-bar gear.
+- `src/LunaPluginsLibrary.Core`: 18 colour slots, six presets, the colour-vision choice, saved themes, copy-and-paste text and window-size memory. No Dalamud.
+- `src/LunaPluginsLibrary.Ui`: a settings window with your tabs plus Appearance, wrapped tooltips, a title-bar gear and a few shared widgets.
 
 ## At a glance
 
@@ -50,6 +51,18 @@ SettingsGear.AddTo(mainWindow, () => settings.IsOpen = true);
 Call `settings.Dispose()` when your plugin unloads, so a last edit is saved.
 
 `ThemeSettings` is the object you store in your configuration, and `ThemeResolver.Resolve(settings, profile)` turns it into colours.
+
+## Colour vision
+
+On the Appearance tab you can pick Red-green or Blue-yellow, and the gain, loss and warning colours change to ones that are easier to tell apart. A colour you set yourself is never replaced. The choice sits in the shared `LunaThemes` folder, so picking it in one plugin changes the others too.
+
+It switches on when your settings window is built, so build that when your plugin loads, not the first time someone opens it.
+
+## Window sizes
+
+For windows whose ids change, such as one per list or per result, the library can remember the last size you gave that kind and open the next new one at it. Each window still keeps its own size, which relies on ImGui and Dalamud saving it between restarts.
+
+As of ver-0.3.0.0, the library's screens, these two features included, hadn't been seen running in game.
 
 ## Build it
 

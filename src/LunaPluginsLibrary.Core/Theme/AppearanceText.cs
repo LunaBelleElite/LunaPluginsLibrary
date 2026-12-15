@@ -8,6 +8,9 @@ public static class AppearanceText
     /// <summary>The tab's title.</summary>
     public const string TabTitle = "Appearance";
 
+    /// <summary>The tab's tooltip, unless the plugin gives its own.</summary>
+    public const string TabTip = "Changes the colours of this plugin's windows and keeps your saved themes.";
+
     /// <summary>The line shown when the plugin has no theme to edit.</summary>
     public const string NoTheme = "The theme settings are not available.";
 
@@ -20,6 +23,24 @@ public static class AppearanceText
     /// <summary>The preset picker's tooltip.</summary>
     public const string PresetTip = "Picks the colours everything starts from. Your own colours stay on top.";
 
+    /// <summary>The colour-vision picker.</summary>
+    public const string ColourVisionLabel = "Colour vision";
+
+    /// <summary>Its first choice.</summary>
+    public const string ColourVisionStandard = "Standard";
+
+    /// <summary>Its second choice.</summary>
+    public const string ColourVisionRedGreen = "Red-green";
+
+    /// <summary>Its third choice.</summary>
+    public const string ColourVisionBlueYellow = "Blue-yellow";
+
+    /// <summary>Its tooltip.</summary>
+    public const string ColourVisionTip = "Picks gain, loss and warning colours that are easier to tell apart. Your Luna plugins share this choice.";
+
+    /// <summary>The line under the picker when a colour of your own stands in for a safe one.</summary>
+    public const string ColourVisionOwnColours = "Your own gain, loss or warning colours are still used. Reset them to get the safe ones.";
+
     /// <summary>The label after the preview swatches.</summary>
     public const string Preview = "Preview";
 
@@ -27,7 +48,7 @@ public static class AppearanceText
     public const string ResetSlotButton = "Reset";
 
     /// <summary>Its tooltip.</summary>
-    public const string ResetSlotTip = "Puts this colour back to the preset's.";
+    public const string ResetSlotTip = "Removes your own colour.";
 
     /// <summary>The button that drops your own colours.</summary>
     public const string ResetAllButton = "Reset to preset";

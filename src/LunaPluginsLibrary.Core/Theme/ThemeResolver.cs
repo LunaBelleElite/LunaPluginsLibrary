@@ -12,27 +12,27 @@ public static class ThemeResolver
 
     /// <summary>The effective colours: the preset as the profile starts it, with the overrides applied. An unknown preset
     /// id uses the default preset; unknown override keys are ignored; override alpha is forced opaque. An override of a
-    /// slot the profile does not show still applies.</summary>
+    /// slot the profile does not show still applies. A <see cref="ColourVisionSetting"/> other than Standard then replaces
+    /// each of the gain, loss and warning colours that has no override.</summary>
     /// <param name="settings">The settings; null means the default.</param>
     /// <param name="profile">The plugin's profile; null means <see cref="ThemeProfile.Everything"/>.</param>
     /// <returns>The colours.</returns>
     public static ThemeColours Resolve(ThemeSettings? settings, ThemeProfile? profile = null)
     {
         var colours = (profile ?? ThemeProfile.Everything).PresetColours(settings?.PresetId);
-        if (settings?.Overrides is null)
+        if (settings?.Overrides is not null)
         {
-            return colours;
-        }
-
-        foreach (var kv in settings.Overrides)
-        {
-            if (ThemeSlots.TryFromName(kv.Key, out var slot))
+            foreach (var kv in settings.Overrides)
             {
-                colours = colours.With(slot, kv.Value | Opaque);
+                if (ThemeSlots.TryFromName(kv.Key, out var slot))
+                {
+                    colours = colours.With(slot, kv.Value | Opaque);
+                }
             }
         }
 
-        return colours;
+        // After the overrides: light or dark is judged from the panel in use.
+        return ColourVisionPalettes.Apply(colours, ColourVisionSetting.Current, settings?.Overrides);
     }
 
     /// <summary>Returns a repaired copy and the names of what was repaired: "PresetId" for an unknown or null id,

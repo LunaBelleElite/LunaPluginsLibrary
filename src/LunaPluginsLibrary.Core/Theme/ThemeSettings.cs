@@ -24,10 +24,13 @@ public class ThemeSettings
     /// <summary>Colours that replace the preset's, keyed by slot name, each a packed 0xAABBGGRR value.</summary>
     public Dictionary<string, uint> Overrides { get; set; } = new();
 
-    /// <summary>How many times <see cref="CopyFrom"/> has changed this object in place; never saved. A plugin that caches
-    /// something worked out from a theme keys it by the object and this number. Setting <see cref="PresetId"/> or
-    /// <see cref="Overrides"/>, or writing into the table, does not raise it.</summary>
-    public int Revision { get; private set; }
+    /// <summary>A number that rises when <see cref="CopyFrom"/> changes this object in place or the
+    /// <see cref="ColourVisionSetting"/> changes; never saved. A plugin that caches something worked out from a theme keys it
+    /// by the object and this number. Setting <see cref="PresetId"/> or <see cref="Overrides"/>, or writing into the table,
+    /// does not raise it.</summary>
+    public int Revision => copies + ColourVisionSetting.Generation;
+
+    private int copies;
 
     /// <summary>A fresh default each time (the host loader populates existing objects, so this must never be shared).</summary>
     public static ThemeSettings Default => new();
@@ -40,7 +43,7 @@ public class ThemeSettings
         var colours = other?.Overrides is null ? new Dictionary<string, uint>() : new Dictionary<string, uint>(other.Overrides);
         PresetId = preset;
         Overrides = colours;
-        Revision++;
+        copies++;
     }
 
     // While loading, the getters below hand back nothing: given a value, the loader would fill it in place (or insist on

@@ -95,6 +95,16 @@ public static class ThemeColour
         return FromRgb(Part(0), Part(8), Part(16));
     }
 
+    /// <summary>A colour with its alpha multiplied by a factor, such as to make a tint of it.</summary>
+    /// <param name="colour">The packed colour.</param>
+    /// <param name="factor">The factor; below 0 counts as 0 and above 1 as 1.</param>
+    /// <returns>The same colour with the scaled alpha.</returns>
+    public static uint WithAlpha(uint colour, float factor)
+    {
+        var alpha = (uint)MathF.Round((colour >> 24) * Math.Clamp(factor, 0f, 1f));
+        return (colour & 0x00FFFFFF) | (alpha << 24);
+    }
+
     private static double Linear(uint channel)
     {
         var s = channel / 255.0;
