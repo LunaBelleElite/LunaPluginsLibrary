@@ -1,5 +1,10 @@
 # Changelog
 
+## ver-0.4.0.0 - 2026-12-16
+
+- New: sortable tables. Every column header a plugin draws should be sortable, so draw tables through `SortableTable<T>`; its `TableColumn<T>` has no way to opt out. An action column sorts on whatever it acts on.
+- New: `TableSortChoice` keeps the chosen sort as short text for your own settings, and `TableSort` is the stable sort behind it (empty values last in both directions).
+
 ## ver-0.3.2.0 - 2026-12-15
 
 - New: a settings tab can be drawn after the Appearance tab (`SettingsTab.AfterAppearance`). The default order is unchanged.

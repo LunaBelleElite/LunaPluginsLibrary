@@ -58,6 +58,41 @@ On the Appearance tab you can pick Red-green or Blue-yellow, and the gain, loss 
 
 It switches on when your settings window is built, so build that when your plugin loads, not the first time someone opens it.
 
+## Sortable tables
+
+Every column header a plugin draws should be sortable. Draw tables through `SortableTable<T>`: its `TableColumn<T>` has no way to opt out, so there is no unsortable column to forget. A button column sorts on whatever it acts on, such as the item name. A raw `ImGui.BeginTable` is the thing to replace.
+
+```csharp
+var columns = new List<TableColumn<ItemRow>>
+{
+    new("Item", r => r.Name, "The item's name.", columnWidth: 3f),
+    new("Qty", r => r.Quantity, "How many you hold."),
+    new("Remove", r => r.Name, "Sorts by item name."),
+};
+
+// Make it once and keep it in a field, so the sort survives between frames.
+var table = new SortableTable<ItemRow>(
+    "itemsTable",                                    // unique inside the window
+    columns,
+    TableSortChoice.TryParse(config.ItemsSort, columns.Count, out var saved) ? saved : null,
+    choice => { config.ItemsSort = choice.ToText(); config.Save(); });
+
+table.Draw(rows, row =>                              // the table has already started the row
+{
+    ImGui.TableSetColumnIndex(0); ImGui.TextUnformatted(row.Name);
+    ImGui.TableNextColumn();      ImGui.TextUnformatted(row.Quantity.ToString());
+    ImGui.TableNextColumn();      if (ImGui.SmallButton($"Remove##{row.Name}")) { /* ... */ }
+});
+```
+
+- Pick keys that sort the way people read them: text for names (case ignored), real numbers for numbers (never text), a date for dates. `null` or `NaN` sorts last in both directions. A key that throws counts as empty.
+- Rows are re-sorted only when you pass a different list object, its count changes, or the choice changes. If you change values in place, pass a new list.
+- `changed` is not called for the starting sort, only for a click.
+- Table ids must be unique per window. `Draw` doesn't catch exceptions from your own row drawing.
+- The drawing is compile-checked only and hasn't been seen in game.
+
+To stop raw tables creeping back in, add a test to your plugin that fails if its own source contains `BeginTable(` outside the synced `Shared/` folder.
+
 ## Window sizes
 
 For windows whose ids change, such as one per list or per result, the library can remember the last size you gave that kind and open the next new one at it. Each window still keeps its own size, which relies on ImGui and Dalamud saving it between restarts.
