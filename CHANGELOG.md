@@ -1,5 +1,11 @@
 # Changelog
 
+## ver-0.3.2.0 - 2026-12-15
+
+- New: a settings tab can be drawn after the Appearance tab (`SettingsTab.AfterAppearance`). The default order is unchanged.
+- Fixed: the label of a picked or hovered settings tab now reads against the tab's colour.
+- New: `ThemeColour.LabelOn` picks a readable label colour for any fill, for your own tab bars and toggles.
+
 ## ver-0.3.1.0 - 2026-12-15
 
 - New: a plugin can set its own tooltip for the Reset button beside a colour (`PluginLook.ResetSlotTip`).
