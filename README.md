@@ -91,6 +91,19 @@ table.Draw(rows, row =>                              // the table has already st
 - Table ids must be unique per window. `Draw` doesn't catch exceptions from your own row drawing.
 - The drawing is compile-checked only and hasn't been seen in game.
 
+**More control.** An optional `SortableTableOptions<T>` is the last constructor argument. It sets your own table flags, an outer size, frozen rows and columns, a custom sort (`Order`), a header-style hook and a callback when the player hides a column (`HiddenChanged`); `CutHeaderText` shows a cut header's full title on hover. A column can be `noHide`, `fixedWidth` (in pixels) or `noResize`. From code, `SetColumnHidden`, `SetChoice` and `SetColumnWidth` change the table without calling your callbacks. Leave the options out and the table behaves as before. Like the rest, this is compile-checked only.
+
+**Several sort levels and natural order.** Set `MultiLevel` in `SortableTableOptions<T>` and the player can ctrl-click headers to sort by up to four columns, with the arrows showing the order. Set `AllowUnsorted` and a third click on a header clears the sort, so the rows return to the order you passed in. `TableSortLevels` holds the levels (`ToText` and `TryParse` keep them in your settings as text like `2:desc,0:asc`); read them from `table.Levels`, change them from code with `SetLevels`, and hear about the player's clicks in `ChangedLevels`. `StartLevels` sets the opening sort and `OrderLevels` swaps in your own ordering. Compile-checked only, not seen in game.
+
+**More table options (0.6.0.0).** All off by default. `OuterSizeProvider` gives the table's size every frame, for a table that follows its window. `NotSortableColumns` lists columns (an action or blank column) that are shown but never sort: a click on their header does nothing, and the constructor throws for an index out of range, a repeat, or every column. `preferDescending` on a column makes its first click sort high to low. `RowLimit` shows only the first N rows after sorting; `TotalRows` and `ShownRows` give the counts for a "first N of M" note. `DrawFooter` draws extra rows after the last row (call `ImGui.TableNextRow()` yourself); ImGui has no sticky footer, so it scrolls with the rows. `WidthScale` multiplies fixed pixel widths by your UI scale. `RowId` gives each row a stable id so a menu, input or checkbox stays with its row after a re-sort. `FirstVisibleColumn` is the first shown column, for a full-row `Selectable`. Hiding the column the table is sorted by now drops that sort level; showing it again does not bring the sort back. Compile-checked only, not seen in game.
+
+Things to know:
+
+- The table re-sorts only for a new list object, a changed count, a changed sort, or `table.Invalidate()`. If your sort depends on outside data that changes over time (owned counts, readiness), call `Invalidate()` on your own timer.
+- To cut rows before showing them, filter the list and pass the result. There is no row-filter option, on purpose. Use `RowLimit` only for "the first N of the sorted order".
+- For many small tables of one shape, keep one `SortableTable<T>` per key in a dictionary and keep their sorts in step with `ChangedLevels` and `SetLevels`. There is no shared-state object.
+- Not built: a row filter, a per-frame table id suffix, sort state shared across tables, a `preferDescending` that changes at run time, and a list clipper (every row is drawn every frame).
+
 To stop raw tables creeping back in, add a test to your plugin that fails if its own source contains `BeginTable(` outside the synced `Shared/` folder.
 
 ## Window sizes

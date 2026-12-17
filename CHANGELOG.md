@@ -1,5 +1,28 @@
 # Changelog
 
+## ver-0.6.0.0 - 2026-12-16
+
+Versions 0.4.1.0, 0.5.0.0 and 0.6.0.0 are released together; the entries below list what each added.
+
+- New: `SortableTableOptions<T>` gains `OuterSizeProvider`, `NotSortableColumns`, `DrawFooter`, `WidthScale`, `RowLimit` and `RowId`. All are off by default, so a table without them behaves as before.
+- New: a column can be `preferDescending`, `TotalRows` and `ShownRows` report counts for a "first N of M" note, and `FirstVisibleColumn` helps with full-row Selectables.
+- Fixed: hiding the column a table is sorted by now drops that sort level instead of leaving rows sorted by a column nobody can see.
+- Not seen in game yet.
+
+## ver-0.5.0.0 - 2026-12-16
+
+- New: sorting by several columns. Turn on `MultiLevel` in `SortableTableOptions<T>` and ctrl-click adds a level (up to four, no column twice). `TableSortLevels` holds the levels and saves them as text like `2:desc,0:asc`.
+- New: `AllowUnsorted` lets a third click clear the sort, so rows go back to their natural order.
+- New: `Levels` and `SetLevels` on the table to read or move the arrows from code without calling your callbacks, plus `StartLevels`, `ChangedLevels` and `OrderLevels` options. Leave the options out and nothing changes.
+- Not seen in game yet.
+
+## ver-0.4.1.0 - 2026-12-16
+
+- New: `SortableTableOptions<T>`, an optional last argument to `SortableTable<T>`: table flags, outer size, frozen rows and columns, the full header title on hover when it is cut, your own sort, a header-style hook, and a callback when the player hides a column. Leave it out and nothing changes.
+- New: columns can be `NoHide`, `FixedWidth` (in pixels) or `NoResize`.
+- New: from code you can hide a column, move the sort arrow, set or clear a column's width, and ask the table for its rows as last drawn.
+- Not seen in game yet.
+
 ## ver-0.4.0.0 - 2026-12-16
 
 - New: sortable tables. Every column header a plugin draws should be sortable, so draw tables through `SortableTable<T>`; its `TableColumn<T>` has no way to opt out. An action column sorts on whatever it acts on.
