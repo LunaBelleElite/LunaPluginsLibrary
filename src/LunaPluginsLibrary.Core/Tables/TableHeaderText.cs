@@ -4,9 +4,9 @@ namespace LunaPluginsLibrary.Tables;
 /// <summary>Header text that does not fit its cell.</summary>
 public static class TableHeaderText
 {
-    /// <summary>The width ImGui keeps beside a sortable header for its sort arrow.</summary>
-    public static float SortArrowWidth(float fontSize, float framePaddingX) =>
-        MathF.Floor(fontSize * 0.65f + framePaddingX);
+    /// <summary>The width ImGui keeps beside a sortable header for its sort arrow; 0 for a column that cannot sort, which gets no arrow room.</summary>
+    public static float SortArrowWidth(float fontSize, float framePaddingX, bool notSortable = false) =>
+        notSortable ? 0f : MathF.Floor(fontSize * 0.65f + framePaddingX);
 
     /// <summary>True when the title plus the arrow room does not fit the cell, or runs past the visible edge.</summary>
     public static bool IsCut(float titleWidth, float arrowWidth, float available, float itemRight, float visibleRight) =>

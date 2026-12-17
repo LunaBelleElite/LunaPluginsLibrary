@@ -1,5 +1,13 @@
 # Changelog
 
+## ver-0.6.0.1 - 2026-12-16
+
+- Fixed: a sort set from code on a column shown in the same frame (`SetColumnHidden` false plus `SetLevels` or `SetChoice`) now keeps its arrow; the arrow move waits one frame until ImGui has the column enabled.
+- Fixed: a column in `NotSortableColumns` no longer counts sort-arrow room, so a short title like Export is not shown as cut when `CutHeaderText` is on.
+- Fixed: headers of columns ImGui does not show are skipped, like ImGui's own header row, so a hidden column draws no header and cannot show a neighbour's tooltip.
+- Docs corrected: sorting by several columns uses the modifier key ImGui uses for multi-sort (Shift in Dear ImGui's own documentation; not confirmed in game), not ctrl-click.
+- Found by the Profit Board plugin while adopting 0.6.0.0. Covered by tests of the rules and checks of the source; not seen in game yet.
+
 ## ver-0.6.0.0 - 2026-12-16
 
 Versions 0.4.1.0, 0.5.0.0 and 0.6.0.0 are released together; the entries below list what each added.

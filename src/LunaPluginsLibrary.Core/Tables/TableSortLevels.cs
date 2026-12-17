@@ -93,7 +93,7 @@ public sealed class TableSortLevels : IEquatable<TableSortLevels>
     /// <item>Plain click on the primary column: it cycles and every other level is dropped. Ascending becomes descending.
     /// Descending becomes unsorted when <paramref name="tristate"/> is true, otherwise ascending again.</item>
     /// <item>Plain click on any other column, including a secondary level: it becomes the only level, ascending.</item>
-    /// <item>Additive click (ctrl) on a column not present: it is appended ascending; when there are already
+    /// <item>Additive click (the modifier key ImGui uses for multi-sort: Shift in Dear ImGui's own documentation, not confirmed in game) on a column not present: it is appended ascending; when there are already
     /// <see cref="MaxLevels"/> levels it replaces the last one.</item>
     /// <item>Additive click on a column that is present: that level cycles in place. Ascending becomes descending.
     /// Descending removes the level when other levels remain or <paramref name="tristate"/> is true; when it is the only

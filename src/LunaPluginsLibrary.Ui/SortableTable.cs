@@ -405,7 +405,10 @@ public sealed class SortableTable<T>
     // A hidden column has no arrow to move, so the move waits until it is shown.
     private bool ApplyArrow()
     {
-        if (!pendingArrow || (levels.Primary is { } first && hidden[first.Column]))
+        // Also waits while a hide or show from code (pushHidden) has not been sent to ImGui yet: until SyncHidden enables the column
+        // the arrow would be set on a column ImGui still has disabled, and ImGui drops that sort. SyncHidden runs later in the same
+        // frame, so the move is applied on the next one.
+        if (!TableArrowTiming.CanApply(pendingArrow, pushHidden, levels.Primary is { } first && hidden[first.Column]))
         {
             return false;
         }
@@ -443,7 +446,13 @@ public sealed class SortableTable<T>
         ImGui.TableNextRow(ImGuiTableRowFlags.Headers);
         for (var i = 0; i < columns.Count; i++)
         {
-            ImGui.TableSetColumnIndex(i);
+            // As TableHeadersRow does: a hidden or clipped column is skipped, with no header and no tooltip (Tip.Last would
+            // otherwise show the previous item's). Before any push, so nothing is left unpopped.
+            if (!ImGui.TableSetColumnIndex(i))
+            {
+                continue;
+            }
+
             ImGui.PushID(i);
             var style = headerStyle.Push(i);
             var cut = false;
@@ -451,7 +460,7 @@ public sealed class SortableTable<T>
             {
                 if (options.CutHeaderText)
                 {
-                    cut = HeaderIsCut(columns[i].Title);
+                    cut = HeaderIsCut(columns[i].Title, notSortable[i]);
                 }
 
                 ImGui.TableHeader(columns[i].Title);
@@ -466,12 +475,12 @@ public sealed class SortableTable<T>
         }
     }
 
-    // ImGui keeps room for the sort arrow beside every header and cuts a title that does not fit with "...".
-    private static bool HeaderIsCut(string title)
+    // ImGui keeps room for the sort arrow beside every sortable header (not one that cannot sort) and cuts a title that does not fit with "...".
+    private static bool HeaderIsCut(string title, bool notSortable)
     {
         var style = ImGui.GetStyle();
         var titleWidth = ImGui.CalcTextSize(title).X;
-        var arrow = TableHeaderText.SortArrowWidth(ImGui.GetFontSize(), style.FramePadding.X);
+        var arrow = TableHeaderText.SortArrowWidth(ImGui.GetFontSize(), style.FramePadding.X, notSortable);
         var visibleRight = ImGui.GetWindowPos().X + ImGui.GetWindowSize().X;
         return TableHeaderText.IsCut(titleWidth, arrow, ImGui.GetContentRegionAvail().X + style.CellPadding.X, ImGui.GetCursorScreenPos().X + titleWidth, visibleRight);
     }

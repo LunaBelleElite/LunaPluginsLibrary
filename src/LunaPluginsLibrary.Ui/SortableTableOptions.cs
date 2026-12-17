@@ -47,7 +47,7 @@ public sealed class SortableTableOptions<T>
     public Func<int, IDisposable?>? PushHeaderStyle { get; init; }
 
     /// <summary>
-    /// True to let the player sort by several columns (ctrl-click a header adds a level; at most <see cref="TableSortLevels.MaxLevels"/>).
+    /// True to let the player sort by several columns (hold the modifier key ImGui uses for multi-sort when clicking a header to add a level: Shift in Dear ImGui's own documentation, not confirmed in game; at most <see cref="TableSortLevels.MaxLevels"/>).
     /// Adds ImGuiTableFlags.SortMulti and reads every sort spec ImGui reports. Default false: one level, as in 0.4.1.0.
     /// </summary>
     public bool MultiLevel { get; init; }
