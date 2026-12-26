@@ -90,8 +90,9 @@ public sealed class AppearancePanel
 
     private void DrawPreset(ThemeSettings theme)
     {
-        var presets = ThemePresets.All;
+        var presets = look.Profile.Presets;
         var names = presets.Select(p => p.DisplayName).ToArray();
+        // The first entry is the profile's default, which an unknown id shows as.
         var index = 0;
         for (var i = 0; i < presets.Count; i++)
         {
@@ -227,7 +228,8 @@ public sealed class AppearancePanel
 
         if (ImGui.Button(AppearanceText.CopyButton + "##lplAppearanceCopy"))
         {
-            ImGui.SetClipboardText(ThemeText.Serialize(theme));
+            // A plugin-only preset is written as a built-in id plus every colour, so any plugin reads it.
+            ImGui.SetClipboardText(ThemeText.Serialize(look.Profile.ToPortable(theme)));
             pasteFailed = false;
         }
 
@@ -236,7 +238,7 @@ public sealed class AppearancePanel
         ImGui.SameLine();
         if (ImGui.Button(AppearanceText.PasteButton + "##lplAppearancePaste"))
         {
-            if (ThemeText.TryParse(ImGui.GetClipboardText(), out var parsed))
+            if (ThemeText.TryParse(ImGui.GetClipboardText(), out var parsed, look.Profile))
             {
                 Apply(parsed);
             }
@@ -372,7 +374,7 @@ public sealed class AppearancePanel
     private void SaveTheme(string name, ThemeSettings theme)
     {
         deleteConfirm.Disarm();
-        var saved = library.Save(name, theme);
+        var saved = library.Save(name, look.Profile.ToPortable(theme));
         themeNote = saved ? ThemeLibraryText.Saved : ThemeLibraryText.SaveFailed;
         if (saved)
         {

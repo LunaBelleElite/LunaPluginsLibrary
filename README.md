@@ -19,7 +19,7 @@ The Luna Dalamud plugins. It's also yours to read, or to use under the licence i
 
 ## What's in it
 
-- `src/LunaPluginsLibrary.Core`: 18 colour slots, six presets, the colour-vision choice, saved themes, copy-and-paste text and window-size memory. No Dalamud.
+- `src/LunaPluginsLibrary.Core`: 18 colour slots, six built-in presets (plus any your plugin adds), the colour-vision choice, saved themes, copy-and-paste text and window-size memory. No Dalamud.
 - `src/LunaPluginsLibrary.Ui`: a settings window with your tabs plus Appearance, wrapped tooltips, a title-bar gear and a few shared widgets.
 
 ## At a glance
@@ -57,6 +57,26 @@ Call `settings.Dispose()` when your plugin unloads, so a last edit is saved.
 On the Appearance tab you can pick Red-green or Blue-yellow, and the gain, loss and warning colours change to ones that are easier to tell apart. A colour you set yourself is never replaced. The choice sits in the shared `LunaThemes` folder, so picking it in one plugin changes the others too.
 
 It switches on when your settings window is built, so build that when your plugin loads, not the first time someone opens it.
+
+## Your own presets and a window frame
+
+Add presets only your plugin offers, and the Appearance dropdown lists them after the six built-in ones. Say which one new settings start on, and what to put in your configuration:
+
+```csharp
+var velvet = new ThemePreset("velvet-table", "Velvet Table", velvetColours);   // 18 slots, 0xAABBGGRR
+var profile = new ThemeProfile(slots, previewSlots,
+    extraPresets: [velvet], defaultPresetId: "velvet-table");
+// configuration: public MyTheme Theme { get; set; } = profile.NewSettings<MyTheme>();
+```
+
+- An id is 1 to 40 characters of `a-z`, `0-9` and `-`. A repeated id, a built-in id, a blank name or an unknown default throws `ArgumentException` when you build the profile.
+- Pass the profile to `ThemeText.TryParse` and `ThemeResolver.Repair` as the last argument so they accept your ids; without it only the built-in ones are known.
+- Copy and Save to My themes write a theme any plugin can read: your preset is written as `dark-ledger` plus all 18 colours, so the colours match everywhere, including in 0.6.0.1. The cost is that such a theme fixes gain, loss and warning, so the colour-vision choice does not change them. After pasting or loading one, the dropdown shows `dark-ledger` with your colours as changes, not your preset.
+- A hand-placed file that names your preset id is refused by a plugin that does not have it.
+
+`PluginLook.DrawDecoration` lets you draw over your settings window, such as a frame or corner ornaments. It receives the theme, the window's draw list, and the window's position and size, runs after the tabs, and may draw over the title bar and edges. It draws on top of the contents at the window's own layer (not above other windows), and there is no background layer, so keep it clear of your controls. If it throws, the error is logged once and the window carries on.
+
+The dropdown with a plugin preset and the decoration are compile-checked and covered by tests, not seen in game. Whether ImGui paints the title bar from that draw list is still to check live. Plugins that use neither see no change.
 
 ## Sortable tables
 

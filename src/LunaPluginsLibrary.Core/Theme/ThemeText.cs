@@ -42,8 +42,9 @@ public static class ThemeText
     /// that is not well-formed, a bad colour, a repeated key, a line without "=", or no preset line.</summary>
     /// <param name="text">The text.</param>
     /// <param name="settings">The settings when parsed; a fresh default otherwise.</param>
+    /// <param name="profile">The plugin's profile, whose own preset ids are accepted too; null accepts the built-in ones only.</param>
     /// <returns>True when the whole text was understood.</returns>
-    public static bool TryParse(string? text, out ThemeSettings settings)
+    public static bool TryParse(string? text, out ThemeSettings settings, ThemeProfile? profile = null)
     {
         settings = new ThemeSettings();
         if (string.IsNullOrWhiteSpace(text))
@@ -71,7 +72,7 @@ public static class ThemeText
             var value = line[(eq + 1)..].Trim();
             if (key == PresetKey)
             {
-                if (sawPreset || !ThemePresets.TryGet(value, out _))
+                if (sawPreset || !(profile is null ? ThemePresets.TryGet(value, out _) : profile.TryGetPreset(value, out _)))
                 {
                     return false;
                 }

@@ -1,5 +1,13 @@
 # Changelog
 
+## ver-0.7.0.0 - 2026-12-26
+
+- New: a plugin can add its own presets to the Appearance dropdown. Pass `extraPresets` (and optionally `defaultPresetId`) to `ThemeProfile`; a bad id, a repeat, a clash with a built-in id, a blank name or an unknown default throws `ArgumentException`. `NewSettings<T>()` gives a configuration default on your default preset.
+- New: Copy and Save to My themes write a theme any plugin can read. A plugin-only preset is written as `dark-ledger` plus all 18 colours, so the colours match everywhere, including in older versions. That theme keeps gain, loss and warning fixed, so the colour-vision choice does not change them.
+- New: `PluginLook.DrawDecoration` lets a plugin draw a frame or ornaments over its settings window, title bar included. If your hook throws, it is logged once and the window carries on.
+- Plugins that add nothing see no change.
+- Not seen in game yet: the dropdown with a plugin preset, and whether ImGui paints the title bar from that draw list.
+
 ## ver-0.6.0.1 - 2026-12-16
 
 - Fixed: a sort set from code on a column shown in the same frame (`SetColumnHidden` false plus `SetLevels` or `SetChoice`) now keeps its arrow; the arrow move waits one frame until ImGui has the column enabled.

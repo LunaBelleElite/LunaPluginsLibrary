@@ -42,19 +42,25 @@ public static class ThemeResolver
     /// <typeparam name="T">The settings type.</typeparam>
     /// <param name="settings">The settings, or null.</param>
     /// <param name="repaired">What was replaced or dropped.</param>
+    /// <param name="profile">The plugin's profile: its own preset ids are kept and an unknown id falls back to its default; null means the built-in presets.</param>
     /// <returns>The repaired copy.</returns>
-    public static T Repair<T>(T? settings, out IReadOnlyList<string> repaired)
+    public static T Repair<T>(T? settings, out IReadOnlyList<string> repaired, ThemeProfile? profile = null)
         where T : ThemeSettings, new()
     {
         var fixedNames = new List<string>();
         repaired = fixedNames;
         var result = new T();
+        if (profile is not null)
+        {
+            result.PresetId = profile.DefaultPresetId;
+        }
+
         if (settings is null)
         {
             return result;
         }
 
-        if (ThemePresets.TryGet(settings.PresetId, out var preset))
+        if (profile is null ? ThemePresets.TryGet(settings.PresetId, out var preset) : profile.TryGetPreset(settings.PresetId, out preset))
         {
             result.PresetId = preset.Id;
         }

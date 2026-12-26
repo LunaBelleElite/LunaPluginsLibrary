@@ -1,4 +1,6 @@
 // LunaPluginsLibrary (AGPL-3.0). Plugins get a copy of this file from the sync script: change it in the library, never in a plugin.
+using System.Numerics;
+using Dalamud.Bindings.ImGui;
 using LunaPluginsLibrary.Theme;
 
 namespace LunaPluginsLibrary.Ui;
@@ -55,6 +57,13 @@ public sealed class PluginLook
 
     /// <summary>The colour of error text; null gives the theme's loss colour.</summary>
     public Func<ThemeSettings, uint>? ErrorColour { get; init; }
+
+    /// <summary>Draws on top of the whole settings window after its tabs (its own layer, not above other windows), such as a
+    /// frame or corner ornaments. It gets the theme, the window's draw list, and the window's position and size; the draw
+    /// list's clip rectangle is the whole window, title bar and edges included, so what it draws is not cut to the contents.
+    /// It draws over the contents, so keep it clear of them. An exception is logged once and the window goes on; null for
+    /// none.</summary>
+    public Action<ThemeSettings, ImDrawListPtr, Vector2, Vector2>? DrawDecoration { get; init; }
 
     /// <summary>What the library's own log lines start with, such as "[LGT]", so they can be told apart from other
     /// plugins'; empty for nothing.</summary>

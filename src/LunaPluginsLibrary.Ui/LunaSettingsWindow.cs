@@ -18,6 +18,7 @@ public sealed class LunaSettingsWindow : Window, IDisposable
     private IDisposable? style;
     private bool styleFailureLogged;
     private bool drawFailureLogged;
+    private bool decorationFailureLogged;
     private bool saveFailureLogged;
     private readonly HashSet<string> failedTabs = new(StringComparer.Ordinal);
     private string? pickedLastFrame;
@@ -114,7 +115,39 @@ public sealed class LunaSettingsWindow : Window, IDisposable
         }
         finally
         {
+            // After the tabs, outside every tab's scrolling region, still in the body style. It never throws.
+            DrawDecoration();
             Pop(body, "body style pop");
+        }
+    }
+
+    // The clip rectangle is the whole window (not intersected with the contents area), so the hook can draw over the title bar
+    // and the edges. It is popped in a finally, whatever the hook does.
+    private void DrawDecoration()
+    {
+        if (look.DrawDecoration is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var pos = ImGui.GetWindowPos();
+            var size = ImGui.GetWindowSize();
+            var draw = ImGui.GetWindowDrawList();
+            draw.PushClipRect(pos, pos + size, false);
+            try
+            {
+                look.DrawDecoration(look.GetTheme(), draw, pos, size);
+            }
+            finally
+            {
+                draw.PopClipRect();
+            }
+        }
+        catch (Exception ex)
+        {
+            LogOnce(ref decorationFailureLogged, "decoration", ex);
         }
     }
 
